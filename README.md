@@ -84,8 +84,9 @@ An executive-grade, zero-knowledge, Git-versioned environment variable and secre
    - **Root Directory:** `frontend`
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
-3. Add the **Environment Variable**:
+3. Add the **Environment Variables**:
    - `VITE_API_URL`: `https://shakham-vault-backend.onrender.com` (your Render backend URL)
+   - `VITE_BASE_PATH`: `/` for root domain deployment (or `/Shakham_Vault/` for subpath / GitHub Pages hosting)
 4. Click **Deploy**.
 5. Once Vercel assigns your domain (e.g. `https://shakham-vault.vercel.app`), add that domain to `ALLOWED_ORIGINS` in your Render backend settings.
 

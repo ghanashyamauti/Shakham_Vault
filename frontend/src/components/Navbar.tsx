@@ -126,7 +126,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <div className="flex items-center">
             <img
-              src="/logo.png"
+              src={`${import.meta.env.BASE_URL}logo.png`}
               alt="Shakham Inc."
               className="h-8 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-105 select-none"
             />

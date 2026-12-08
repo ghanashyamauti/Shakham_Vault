@@ -52,7 +52,7 @@ export const LoginPage: React.FC = () => {
         <div className="text-center space-y-2">
           <div className="inline-flex items-center justify-center">
             <img 
-              src="/logo.png" 
+              src={`${import.meta.env.BASE_URL}logo.png`} 
               alt="Shakham" 
               className="h-16 sm:h-20 w-auto object-contain select-none drop-shadow-sm"
             />

@@ -33,7 +33,7 @@ const MainLayout: React.FC = () => {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f17] flex flex-col items-center justify-center space-y-4 select-none">
         <img
-          src="/logo.png"
+          src={`${import.meta.env.BASE_URL}logo.png`}
           alt="Shakham Inc."
           className="h-16 sm:h-20 w-auto object-contain animate-pulse select-none"
         />

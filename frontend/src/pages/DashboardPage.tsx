@@ -48,7 +48,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center select-none bg-slate-50 dark:bg-[#0b0f17]">
           <div className="mb-4 flex items-center justify-center">
             <img
-              src="/logo.png"
+              src={`${import.meta.env.BASE_URL}logo.png`}
               alt="Shakham Inc."
               className="h-16 sm:h-20 w-auto object-contain select-none drop-shadow-sm transition-transform hover:scale-105"
             />

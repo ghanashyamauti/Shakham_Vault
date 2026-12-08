@@ -14,7 +14,8 @@ import {
   WorkspaceTree
 } from '../types';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API_BASE = import.meta.env.VITE_API_URL || '';
+const BASE_PATH = import.meta.env.BASE_URL || '/';
 
 export const api = axios.create({
   baseURL: API_BASE,
@@ -39,8 +40,12 @@ api.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      if (window.location.pathname !== '/') {
-        window.location.href = '/';
+      const normalizedBase = BASE_PATH.endsWith('/') ? BASE_PATH : `${BASE_PATH}/`;
+      const currentPath = window.location.pathname.endsWith('/')
+        ? window.location.pathname
+        : `${window.location.pathname}/`;
+      if (currentPath !== normalizedBase) {
+        window.location.href = normalizedBase;
       } else {
         window.location.reload();
       }
