@@ -33,11 +33,11 @@ export const AuditPage: React.FC = () => {
       return 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800';
     } else if (action.includes('COPY')) {
       return 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800';
-    } else if (action.includes('COMMIT')) {
+    } else if (action.includes('COMMIT') || action.includes('APPROVED')) {
       return 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
-    } else if (action.includes('DELETE')) {
+    } else if (action.includes('DELETE') || action.includes('REJECTED')) {
       return 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800';
-    } else if (action.includes('SHARE')) {
+    } else if (action.includes('SHARE') || action.includes('REQUEST')) {
       return 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800';
     } else {
       return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
@@ -92,6 +92,12 @@ export const AuditPage: React.FC = () => {
               <option value="CREATE_ENV_FILE">File Creation (CREATE_ENV_FILE)</option>
               <option value="DELETE_ENV_FILE">Deletions (DELETE_ENV_FILE)</option>
               <option value="SHARE_FOLDER">Folder Shares (SHARE_FOLDER)</option>
+              <option value="REQUEST_ACCESS">Employee Requests (REQUEST_ACCESS)</option>
+              <option value="ACCESS_APPROVED">Employee Approved (ACCESS_APPROVED)</option>
+              <option value="ACCESS_REJECTED">Employee Rejected (ACCESS_REJECTED)</option>
+              <option value="REQUEST_PROJECT_ACCESS">Project Requests (REQUEST_PROJECT_ACCESS)</option>
+              <option value="PROJECT_ACCESS_APPROVED">Project Approved (PROJECT_ACCESS_APPROVED)</option>
+              <option value="PROJECT_ACCESS_REJECTED">Project Rejected (PROJECT_ACCESS_REJECTED)</option>
               <option value="USER_CREATED">User Creation (USER_CREATED)</option>
               <option value="LOGIN">User Logins (LOGIN)</option>
             </select>

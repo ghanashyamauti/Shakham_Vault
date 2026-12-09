@@ -1,8 +1,27 @@
-from typing import Tuple, Optional, List
+from typing import Tuple, Optional, List, Set
 from sqlalchemy.orm import Session
 from app.models.user import User, UserRole, EmployeeLead
 from app.models.folder import Folder, FolderPermission
 from app.models.env_file import EnvFile
+
+def expand_shared_folder_ids(direct_folder_ids: List[str], db: Session) -> Set[str]:
+    """Expands a list of explicitly shared folder IDs to include all non-deleted descendant subfolders."""
+    if not direct_folder_ids:
+        return set()
+    expanded: Set[str] = set(direct_folder_ids)
+    frontier: List[str] = list(direct_folder_ids)
+    while frontier:
+        children = (
+            db.query(Folder.id)
+            .filter(Folder.parent_id.in_(frontier), Folder.is_deleted == False)
+            .all()
+        )
+        next_frontier = [c[0] for c in children if c[0] not in expanded]
+        if not next_frontier:
+            break
+        expanded.update(next_frontier)
+        frontier = next_frontier
+    return expanded
 
 def get_assigned_employee_ids_for_lead(lead_id: str, db: Session) -> List[str]:
     """Returns list of employee IDs assigned to this lead"""

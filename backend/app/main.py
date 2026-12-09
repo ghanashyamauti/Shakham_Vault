@@ -53,6 +53,11 @@ async def lifespan(app: FastAPI):
             # Idempotent migration for new columns on existing serverless tables
             with engine.connect() as conn:
                 conn.execute(text("ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS rejection_reason TEXT;"))
+                conn.execute(text("ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS request_type VARCHAR(20) NOT NULL DEFAULT 'EMPLOYEE';"))
+                conn.execute(text("ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS folder_id VARCHAR(36) REFERENCES folders(id) ON DELETE CASCADE;"))
+                conn.execute(text("ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS requested_access_level VARCHAR(10);"))
+                conn.execute(text("ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS granted_access_level VARCHAR(10);"))
+                conn.execute(text("ALTER TABLE access_requests ALTER COLUMN employee_id DROP NOT NULL;"))
                 conn.commit()
             print("[*] Neon PostgreSQL database connected and tables verified.")
             break

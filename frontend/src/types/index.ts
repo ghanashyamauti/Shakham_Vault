@@ -89,12 +89,35 @@ export interface DiffOut {
   lines: DiffLine[];
 }
 
+export interface ProjectSummary {
+  id: string;
+  name: string;
+  owner_id: string;
+  owner?: User | null;
+}
+
+export interface AvailableProject {
+  id: string;
+  name: string;
+  owner: User;
+  subfolders_count: number;
+  env_files_count: number;
+  current_access?: 'OWNER' | 'WRITE' | 'READ' | null;
+  pending_request_id?: string | null;
+  pending_access_level?: 'READ' | 'WRITE' | null;
+}
+
 export interface AccessRequest {
   id: string;
+  request_type?: 'EMPLOYEE' | 'PROJECT';
   lead_id: string;
   lead: User;
-  employee_id: string;
-  employee: User;
+  employee_id?: string | null;
+  employee?: User | null;
+  folder_id?: string | null;
+  folder?: ProjectSummary | null;
+  requested_access_level?: 'READ' | 'WRITE' | null;
+  granted_access_level?: 'READ' | 'WRITE' | null;
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
   reason?: string | null;
   rejection_reason?: string | null;

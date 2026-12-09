@@ -7,6 +7,7 @@ import {
   Users,
   UserPlus,
   GitPullRequest,
+  FolderGit2,
   Check,
   Search,
   Edit2,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 import { CreateUserModal } from '../components/Modals/CreateUserModal';
 import { RequestAccessModal } from '../components/Modals/RequestAccessModal';
+import { RequestProjectModal } from '../components/Modals/RequestProjectModal';
 import { EditUserModal } from '../components/Modals/EditUserModal';
 import { ResetPasswordModal } from '../components/Modals/ResetPasswordModal';
 
@@ -29,6 +31,7 @@ export const UsersPage: React.FC = () => {
   // Modals
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
   const [isRequestModalOpen, setIsRequestModalOpen] = useState<boolean>(false);
+  const [isProjectRequestModalOpen, setIsProjectRequestModalOpen] = useState<boolean>(false);
   const [userToEdit, setUserToEdit] = useState<EmployeeWithLeads | null>(null);
   const [userToResetPassword, setUserToResetPassword] = useState<EmployeeWithLeads | null>(null);
 
@@ -145,15 +148,25 @@ export const UsersPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             {currentUser?.role === 'LEAD' && (
-              <button
-                onClick={() => setIsRequestModalOpen(true)}
-                className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 transition-colors"
-              >
-                <GitPullRequest className="w-3.5 h-3.5" />
-                <span>Request Employee</span>
-              </button>
+              <>
+                <button
+                  onClick={() => setIsProjectRequestModalOpen(true)}
+                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors"
+                >
+                  <FolderGit2 className="w-3.5 h-3.5" />
+                  <span>Request Project</span>
+                </button>
+
+                <button
+                  onClick={() => setIsRequestModalOpen(true)}
+                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 transition-colors"
+                >
+                  <GitPullRequest className="w-3.5 h-3.5" />
+                  <span>Request Employee</span>
+                </button>
+              </>
             )}
 
             {(currentUser?.role === 'ADMIN' || currentUser?.role === 'LEAD') && (
@@ -402,6 +415,12 @@ export const UsersPage: React.FC = () => {
         isOpen={isRequestModalOpen}
         onClose={() => setIsRequestModalOpen(false)}
         availableEmployees={unassignedEmployeesForLead}
+        onRequestSubmitted={() => loadUsers()}
+      />
+
+      <RequestProjectModal
+        isOpen={isProjectRequestModalOpen}
+        onClose={() => setIsProjectRequestModalOpen(false)}
         onRequestSubmitted={() => loadUsers()}
       />
 

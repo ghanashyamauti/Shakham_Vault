@@ -84,10 +84,37 @@ export const RejectAccessModal: React.FC<RejectAccessModalProps> = ({
                 <span className="text-slate-500 dark:text-slate-400">Requesting Lead:</span>
                 <span className="font-semibold text-slate-900 dark:text-white">{request.lead?.full_name}</span>
               </div>
-              <div className="flex justify-between items-center">
-                <span className="text-slate-500 dark:text-slate-400">Requested Employee:</span>
-                <span className="font-semibold text-indigo-600 dark:text-indigo-400">{request.employee?.full_name}</span>
-              </div>
+              {request.request_type === 'PROJECT' ? (
+                <>
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate-500 dark:text-slate-400">Requested Project:</span>
+                    <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                      {request.folder?.name || 'Project Folder'}
+                    </span>
+                  </div>
+                  {request.folder?.owner && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-500 dark:text-slate-400">Project Owner:</span>
+                      <span className="font-medium text-slate-800 dark:text-slate-200">
+                        {request.folder.owner.full_name} ({request.folder.owner.role})
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate-500 dark:text-slate-400">Requested Access:</span>
+                    <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
+                      {request.requested_access_level || 'READ'}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <div className="flex justify-between items-center">
+                  <span className="text-slate-500 dark:text-slate-400">Requested Employee:</span>
+                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                    {request.employee?.full_name}
+                  </span>
+                </div>
+              )}
               {request.reason && (
                 <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800 text-[11px]">
                   <span className="text-slate-500 dark:text-slate-400 font-semibold block mb-0.5">Lead's Justification:</span>

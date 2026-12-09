@@ -25,7 +25,8 @@ from app.services.encryption import crypto_service
 from app.services.permissions import (
     check_folder_access,
     get_assigned_employee_ids_for_lead,
-    can_access_user_data
+    can_access_user_data,
+    expand_shared_folder_ids
 )
 
 router = APIRouter(prefix="/api/folders", tags=["Folders"])
@@ -98,19 +99,38 @@ def get_workspace_tree(
         cached_assigned = set(get_assigned_employee_ids_for_lead(current_user.id, db))
 
     if owner_id:
-        if not can_access_user_data(current_user, owner_id, db):
+        if can_access_user_data(current_user, owner_id, db):
+            folder_query = folder_query.filter(Folder.owner_id == owner_id)
+        elif current_user.role == UserRole.LEAD:
+            direct_shared = [s[0] for s in db.query(FolderPermission.folder_id).filter(FolderPermission.user_id == current_user.id).all()]
+            shared_folder_ids = list(expand_shared_folder_ids(direct_shared, db))
+            has_shared_from_owner = (
+                bool(shared_folder_ids)
+                and db.query(Folder.id)
+                .filter(Folder.owner_id == owner_id, Folder.id.in_(shared_folder_ids), Folder.is_deleted == False)
+                .first()
+                is not None
+            )
+            if not has_shared_from_owner:
+                raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
+            folder_query = folder_query.filter(
+                Folder.owner_id == owner_id,
+                Folder.id.in_(shared_folder_ids)
+            )
+        else:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
-        folder_query = folder_query.filter(Folder.owner_id == owner_id)
     else:
         if current_user.role == UserRole.ADMIN:
             pass  # Admin sees all active folders
         elif current_user.role == UserRole.LEAD:
-            shared_folder_ids = [s[0] for s in db.query(FolderPermission.folder_id).filter(FolderPermission.user_id == current_user.id).all()]
+            direct_shared = [s[0] for s in db.query(FolderPermission.folder_id).filter(FolderPermission.user_id == current_user.id).all()]
+            shared_folder_ids = list(expand_shared_folder_ids(direct_shared, db))
             folder_query = folder_query.filter(
                 (Folder.owner_id.in_([current_user.id] + list(cached_assigned))) | (Folder.id.in_(shared_folder_ids))
             )
         else:
-            shared_folder_ids = [s[0] for s in db.query(FolderPermission.folder_id).filter(FolderPermission.user_id == current_user.id).all()]
+            direct_shared = [s[0] for s in db.query(FolderPermission.folder_id).filter(FolderPermission.user_id == current_user.id).all()]
+            shared_folder_ids = list(expand_shared_folder_ids(direct_shared, db))
             folder_query = folder_query.filter(
                 (Folder.owner_id == current_user.id) | (Folder.id.in_(shared_folder_ids))
             )
@@ -175,20 +195,19 @@ def get_folders(
             # Admin sees all root folders
             folders = query.order_by(Folder.name.asc()).all()
         elif current_user.role == UserRole.LEAD:
-            # Lead sees own folders + folders of assigned employees + shared folders
+            # Lead sees own folders + folders of assigned employees + shared folders (including inherited subfolders)
             assigned_ids = get_assigned_employee_ids_for_lead(current_user.id, db)
             relevant_owners = [current_user.id] + assigned_ids
-            # Also get folders where Lead has permission
-            shared_folder_ids = db.query(FolderPermission.folder_id).filter(FolderPermission.user_id == current_user.id).all()
-            shared_ids = [s[0] for s in shared_folder_ids]
-            
+            direct_shared = [s[0] for s in db.query(FolderPermission.folder_id).filter(FolderPermission.user_id == current_user.id).all()]
+            shared_ids = list(expand_shared_folder_ids(direct_shared, db))
+
             folders = query.filter(
                 (Folder.owner_id.in_(relevant_owners)) | (Folder.id.in_(shared_ids))
             ).order_by(Folder.name.asc()).all()
         else:
-            # Employee only sees own folders + folders shared with them
-            shared_folder_ids = db.query(FolderPermission.folder_id).filter(FolderPermission.user_id == current_user.id).all()
-            shared_ids = [s[0] for s in shared_folder_ids]
+            # Employee only sees own folders + folders shared with them (including inherited subfolders)
+            direct_shared = [s[0] for s in db.query(FolderPermission.folder_id).filter(FolderPermission.user_id == current_user.id).all()]
+            shared_ids = list(expand_shared_folder_ids(direct_shared, db))
             folders = query.filter(
                 (Folder.owner_id == current_user.id) | (Folder.id.in_(shared_ids))
             ).order_by(Folder.name.asc()).all()

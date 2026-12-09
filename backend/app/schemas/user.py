@@ -45,20 +45,50 @@ class AssignLeadsRequest(BaseModel):
     employee_id: str
     lead_ids: List[str]
 
+class ProjectSummaryOut(BaseModel):
+    id: str
+    name: str
+    owner_id: str
+    owner: Optional[UserOut] = None
+
+    class Config:
+        from_attributes = True
+
+class AvailableProjectOut(BaseModel):
+    id: str
+    name: str
+    owner: UserOut
+    subfolders_count: int = 0
+    env_files_count: int = 0
+    current_access: Optional[str] = None  # OWNER, WRITE, READ, or None
+    pending_request_id: Optional[str] = None
+    pending_access_level: Optional[str] = None
+
 class AccessRequestCreate(BaseModel):
     employee_id: str
+    reason: Optional[str] = None
+
+class ProjectAccessRequestCreate(BaseModel):
+    folder_id: str
+    access_level: str = "READ"  # READ or WRITE
     reason: Optional[str] = None
 
 class AccessRequestReview(BaseModel):
     status: str  # APPROVED or REJECTED
     rejection_reason: Optional[str] = None
+    granted_access_level: Optional[str] = None  # READ or WRITE for PROJECT requests
 
 class AccessRequestOut(BaseModel):
     id: str
+    request_type: str = "EMPLOYEE"  # EMPLOYEE or PROJECT
     lead_id: str
     lead: UserOut
-    employee_id: str
-    employee: UserOut
+    employee_id: Optional[str] = None
+    employee: Optional[UserOut] = None
+    folder_id: Optional[str] = None
+    folder: Optional[ProjectSummaryOut] = None
+    requested_access_level: Optional[str] = None
+    granted_access_level: Optional[str] = None
     status: str
     reason: Optional[str] = None
     rejection_reason: Optional[str] = None

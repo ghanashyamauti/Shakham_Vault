@@ -9,6 +9,7 @@ import {
   EnvContent,
   DiffOut,
   AccessRequest,
+  AvailableProject,
   AuditLog,
   TrashItem,
   WorkspaceTree
@@ -133,14 +134,28 @@ export const requestsApi = {
     const res = await api.post('/api/requests', { employee_id, reason });
     return res.data;
   },
+  getAvailableProjects: async (): Promise<AvailableProject[]> => {
+    const res = await api.get('/api/requests/projects');
+    return res.data;
+  },
+  createProjectRequest: async (
+    folder_id: string,
+    access_level: 'READ' | 'WRITE',
+    reason?: string
+  ): Promise<AccessRequest> => {
+    const res = await api.post('/api/requests/projects', { folder_id, access_level, reason });
+    return res.data;
+  },
   reviewRequest: async (
     requestId: string,
     status: 'APPROVED' | 'REJECTED',
-    rejection_reason?: string
+    rejection_reason?: string,
+    granted_access_level?: 'READ' | 'WRITE'
   ): Promise<AccessRequest> => {
     const res = await api.post(`/api/requests/${requestId}/review`, {
       status,
       rejection_reason,
+      granted_access_level,
     });
     return res.data;
   },

@@ -41,8 +41,12 @@ class AccessRequest(Base):
     __tablename__ = "access_requests"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    request_type = Column(String(20), nullable=False, default="EMPLOYEE", index=True)  # EMPLOYEE or PROJECT
     lead_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    employee_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    employee_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    folder_id = Column(String(36), ForeignKey("folders.id", ondelete="CASCADE"), nullable=True, index=True)
+    requested_access_level = Column(String(10), nullable=True)  # READ or WRITE
+    granted_access_level = Column(String(10), nullable=True)    # READ or WRITE
     status = Column(String(20), default="PENDING")  # PENDING, APPROVED, REJECTED
     reason = Column(Text, nullable=True)
     rejection_reason = Column(Text, nullable=True)
@@ -52,4 +56,5 @@ class AccessRequest(Base):
 
     lead = relationship("User", foreign_keys=[lead_id])
     employee = relationship("User", foreign_keys=[employee_id])
+    folder = relationship("Folder", foreign_keys=[folder_id])
     reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
